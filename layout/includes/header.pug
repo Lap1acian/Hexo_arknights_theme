@@ -31,6 +31,7 @@ header.closed
         #search-result
     ol.navContent
       - var finalMenu = {}
+      - var topCategories = site.categories.find({parent: {$exists: false}}).sort('name').toArray()
       each url, label in theme.menu
         - finalMenu[url_for(url)] = {url: url, label: label}
       if config.menu
@@ -39,7 +40,7 @@ header.closed
       each item in Object.values(finalMenu)
         - var match = null
         if typeof(item.url) === "string" && item.url.match(config.archive_dir)
-          - match = config.category_dir + ',' + config.tag_dir
+          - match = topCategories.length ? config.tag_dir : config.category_dir + ',' + config.tag_dir
         li.navItem(matchdata=match)
           if typeof(item.url) === "object"
             .navBlock
@@ -49,3 +50,12 @@ header.closed
           else
             a.navBlock(href= url_for(item.url))
               span.navItemTitle= item.label
+      if topCategories.length
+        li.navItem
+          .navBlock
+            span.navItemTitle= __('menu.category.plural')
+            ol.navItemList
+              each category in topCategories
+                li.navItem
+                  a.navSecond(href= url_for(category.path))
+                    span.navItemTitle= category.name
