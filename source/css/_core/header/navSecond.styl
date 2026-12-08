@@ -28,6 +28,10 @@
     & > .navItemTitle::before
       transform rotate(135deg)
 
+@media ( max-width 768px )
+  .navItemList a:hover > .navItemTitle
+    color var(--theme-highlight)
+
 @media ( min-width 1024px )
   .navSecond
     left 0
