@@ -52,9 +52,7 @@ script.
   gtag('js', new Date());
   gtag('config', 'G-Z4EXFD5PT4');
 
-script(defer src="//unpkg.com/lightgallery@2.7.1/lightgallery.min.js")
-script(defer src="//unpkg.com/lightgallery@2.7.1/plugins/zoom/lg-zoom.min.js")
-script(defer src="//unpkg.com/lightgallery@2.7.1/plugins/thumbnail/lg-thumbnail.min.js")
+//- lightGallery loads as ES modules in reset(): its UMD build exposes no global once Monaco's AMD loader defines window.define.
 script(defer src=url_for("/lib/encrypt/hbe.js"))
 include ./pjax.pug
 script.pjax-js reset= () => {
@@ -154,9 +152,11 @@ script.pjax-js reset= () => {
     |MathJax.Hub.Queue(["Typeset", MathJax.Hub]);
   | document.querySelector('.lg-container')?.remove()
   | const postBg = document.querySelector('#post-bg');
-  | if (postBg && typeof lightGallery === 'function' && typeof lgZoom !== 'undefined' && typeof lgThumbnail !== 'undefined') lightGallery(postBg, {
-  |   plugins: [lgZoom,lgThumbnail],
-  |   selector: '.item-img'})}
+  | if (postBg && postBg.querySelector('.item-img')) Promise.all(['lightgallery.es5.js', 'plugins/zoom/lg-zoom.es5.js', 'plugins/thumbnail/lg-thumbnail.es5.js']
+  |   .map(file => import('https://unpkg.com/lightgallery@2.7.1/' + file)))
+  |   .then(([core, zoom, thumbnail]) => core.default(postBg, {
+  |     plugins: [zoom.default, thumbnail.default],
+  |     selector: '.item-img'}))}
 
 script window.addEventListener("load",() => {
   if pjax
